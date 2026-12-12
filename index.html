@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trazo Claro Editorial: Libros para colorear en Amazon</title>
+  <meta
+    name="description"
+    content="Libros para colorear para niños, jóvenes e historias de la Biblia. Trazos claros, páginas a una sola cara y venta en Amazon."
+  />
+  <meta property="og:title" content="Trazo Claro Editorial: Libros para colorear" />
+  <meta
+    property="og:description"
+    content="Libros para colorear para niños, jóvenes e historias de la Biblia. Descarga 3 láminas gratis o mira el catálogo en Amazon."
+  />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <!-- Barra de navegación -->
+  <header class="site-header" id="inicio">
+    <div class="container header-inner">
+      <a class="brand" href="#inicio" aria-label="Inicio">
+        <span class="brand-mark" id="brand-mark">TC</span>
+        <span class="brand-text">
+          <strong id="brand-name">Trazo Claro Editorial</strong>
+          <small>Libros para colorear</small>
+        </span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Navegación principal">
+        <a href="#inicio" data-nav-section="inicio" class="is-active" aria-current="location">Inicio</a>
+        <a href="#colecciones" data-nav-section="colecciones">Colecciones</a>
+        <a href="#calidad" data-nav-section="calidad">Calidad</a>
+        <a href="#muestras" data-nav-section="muestras">Láminas gratis</a>
+        <a href="#preguntas" data-nav-section="preguntas">Preguntas</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="store-switcher" role="group" aria-label="Seleccionar tienda de Amazon">
+          <button type="button" class="store-btn is-active" data-store="es" aria-pressed="true">ES</button>
+          <button type="button" class="store-btn" data-store="com" aria-pressed="false">INT</button>
+        </div>
+        <a
+          class="btn btn-primary btn-sm"
+          id="nav-amazon-cta"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Ver en Amazon</span>
+          <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+        </a>
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Abrir menú"
+        >
+          <i class="ph ph-list" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <div class="container mobile-menu-inner">
+        <a href="#inicio" data-nav-section="inicio" class="is-active" aria-current="location">Inicio</a>
+        <a href="#colecciones" data-nav-section="colecciones">Colecciones</a>
+        <a href="#calidad" data-nav-section="calidad">Calidad</a>
+        <a href="#muestras" data-nav-section="muestras">Láminas gratis</a>
+        <a href="#preguntas" data-nav-section="preguntas">Preguntas</a>
+        <a
+          class="btn btn-primary"
+          id="mobile-amazon-cta"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Explorar catálogo en Amazon
+          <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  </header>
+
+  <main id="contenido-principal">
+    <!-- Hero asimétrico editorial con fondo DotGrid interactivo -->
+    <section class="hero">
+      <canvas class="hero-dot-grid" id="hero-dot-grid" aria-hidden="true"></canvas>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Venta directa en Amazon</p>
+          <h1 data-rb-blur-text>
+            Libros para colorear de trazos claros, pensados para pintar en familia
+          </h1>
+          <p class="hero-lead" data-rb-reveal data-rb-delay="120">
+            Publicamos libros para colorear de cuentos infantiles, escenas relajantes para
+            jóvenes e historias de la Biblia. Todos traen dibujos de líneas definidas e
+            impresión a una sola cara.
+          </p>
+
+          <div class="hero-actions" data-rb-reveal data-rb-delay="180">
+            <a class="btn btn-primary btn-lg" href="#colecciones" data-rb-magnet="0.14">
+              Explorar colecciones
+              <i class="ph ph-arrow-down-right" aria-hidden="true"></i>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="#muestras">
+              <i class="ph ph-download-simple" aria-hidden="true"></i>
+              Descargar 3 láminas gratis
+            </a>
+          </div>
+
+          <ul class="trust-strip" aria-label="Características clave de la edición" data-rb-reveal data-rb-delay="240">
+            <li>
+              <i class="ph ph-check" aria-hidden="true"></i>
+              <span>Impresión a una cara</span>
+            </li>
+            <li>
+              <i class="ph ph-check" aria-hidden="true"></i>
+              <span>Apto para rotuladores</span>
+            </li>
+            <li>
+              <i class="ph ph-check" aria-hidden="true"></i>
+              <span>Formato 8.5 × 8.5 in</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-media" data-rb-reveal data-rb-delay="80">
+          <figure class="hero-specimen">
+            <div class="photo-frame rb-tilt-card" data-rb-tilt="4">
+              <img
+                src="assets/hero-studio.jpg"
+                alt="Libro cuadrado para colorear abierto sobre un escritorio iluminado junto a rotuladores de alcohol y lápices de colores"
+                width="1200"
+                height="900"
+                loading="eager"
+              />
+              <div class="rb-tilt-glare" aria-hidden="true"></div>
+            </div>
+            <figcaption class="specimen-meta" aria-label="Especificación de impresión">
+              <span class="specimen-item"><strong><span data-rb-count="300">300</span> DPI</strong> fondo blanco puro</span>
+              <span class="specimen-sep" aria-hidden="true">·</span>
+              <span class="specimen-item"><strong><span data-rb-count="25">25</span> casillas</strong> de prueba de color</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección de Colecciones Generales -->
+    <section class="section section-surface" id="colecciones">
+      <div class="container">
+        <div class="section-head" data-rb-reveal>
+          <div>
+            <span class="section-kicker">Colecciones</span>
+            <h2>Libros para niños, jóvenes y familias</h2>
+          </div>
+          <p class="section-intro">
+            Publicamos títulos nuevos en tres líneas principales. Mira aquí qué trae cada
+            una y entra directo al catálogo en Amazon.
+          </p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filtrar colecciones">
+          <button type="button" class="filter-chip is-active" data-filter="all" role="tab" aria-selected="true">
+            Todas las líneas
+          </button>
+          <button type="button" class="filter-chip" data-filter="ninos" role="tab" aria-selected="false">
+            Niños y cuentos
+          </button>
+          <button type="button" class="filter-chip" data-filter="jovenes" role="tab" aria-selected="false">
+            Jóvenes y cozy
+          </button>
+          <button type="button" class="filter-chip" data-filter="biblia" role="tab" aria-selected="false">
+            Historias de la Biblia
+          </button>
+        </div>
+
+        <div class="collections-grid" id="collections-grid">
+          <!-- Renderizado dinámicamente desde config.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Diferencial de calidad KDP -->
+    <section class="section" id="calidad">
+      <div class="container quality-layout">
+        <div class="quality-intro" data-rb-reveal>
+          <span class="section-kicker">Calidad de edición</span>
+          <h2>Cómo preparamos cada página</h2>
+          <p>
+            Muchos libros para colorear salen con líneas borrosas, fondos grises o dibujos
+            por las dos caras que se manchan al usar marcadores. Nosotros preparamos cada
+            lámina en alta resolución y dejamos el reverso en blanco.
+          </p>
+          <a
+            class="btn btn-outline"
+            id="quality-amazon-cta"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver libros disponibles en Amazon
+            <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="pillars-grid" id="pillars-grid">
+          <!-- Renderizado dinámicamente desde config.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloque de conversión: Muestras gratis / Club de lectores -->
+    <section class="section section-dark" id="muestras">
+      <div class="container lead-grid">
+        <div class="lead-copy" data-rb-reveal>
+          <span class="section-kicker section-kicker-light">Muestras en PDF</span>
+          <h2 id="lead-title">Descarga 3 láminas gratis antes de comprar</h2>
+          <p id="lead-subtitle">
+            Elige la temática que prefieras y te enviamos un PDF listo para imprimir en casa.
+          </p>
+          <ul class="lead-perks">
+            <li>
+              <i class="ph ph-file-pdf" aria-hidden="true"></i>
+              <span>Archivo en alta resolución para imprimir en tamaño carta o A4</span>
+            </li>
+            <li>
+              <i class="ph ph-bell-ringing" aria-hidden="true"></i>
+              <span>Un correo breve cuando saquemos un libro nuevo</span>
+            </li>
+            <li>
+              <i class="ph ph-shield-check" aria-hidden="true"></i>
+              <span>Sin correo pesado, y te das de baja cuando quieras</span>
+            </li>
+          </ul>
+        </div>
+
+        <form class="lead-form" id="lead-form" data-rb-spotlight data-rb-reveal data-rb-delay="120" novalidate>
+          <div class="field-group">
+            <label for="lead-topic">¿Qué temática prefieres recibir?</label>
+            <select id="lead-topic" name="topic">
+              <option value="infantil">Infantil y cuentos (4 a 9 años)</option>
+              <option value="jovenes">Jóvenes y dibujos cozy</option>
+              <option value="biblia">Historias de la Biblia ilustradas</option>
+              <option value="mixto">Pack variado (1 lámina de cada línea)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="lead-name">Tu nombre</label>
+            <input
+              type="text"
+              id="lead-name"
+              name="name"
+              placeholder="Ej. María o Carlos"
+              autocomplete="given-name"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="lead-email">Tu correo electrónico</label>
+            <input
+              type="email"
+              id="lead-email"
+              name="email"
+              placeholder="tu@correo.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-light btn-lg btn-block">
+            <span>Enviar mis 3 láminas gratis</span>
+            <i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>
+          </button>
+
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Banda puente hacia Amazon e Instagram -->
+    <section class="section section-surface">
+      <div class="container social-banner" data-rb-reveal>
+        <div>
+          <span class="section-kicker">Nuevos lanzamientos</span>
+          <h2>Mira los títulos publicados y síguenos en Instagram</h2>
+          <p>
+            En Amazon tienes todos los libros disponibles ahora mismo. En Instagram
+            compartimos páginas coloreadas y adelantos de los títulos que vienen en camino.
+          </p>
+        </div>
+        <div class="social-banner-actions">
+          <a
+            class="btn btn-primary btn-lg"
+            id="banner-amazon-cta"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-rb-magnet="0.14"
+          >
+            <i class="ph ph-shopping-bag-open" aria-hidden="true"></i>
+            <span>Ir a la tienda en Amazon</span>
+          </a>
+          <a
+            class="btn btn-secondary btn-lg"
+            id="banner-instagram-cta"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i class="ph ph-instagram-logo" aria-hidden="true"></i>
+            <span id="instagram-handle-label">@trazoclaro.libros</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preguntas frecuentes -->
+    <section class="section" id="preguntas">
+      <div class="container faq-layout">
+        <div class="faq-intro" data-rb-reveal>
+          <span class="section-kicker">Preguntas frecuentes</span>
+          <h2>Dudas comunes antes de comprar</h2>
+          <p>
+            Si necesitas ejemplares para grupos, colegios o iglesias, escríbenos y te
+            orientamos con el pedido.
+          </p>
+        </div>
+        <div class="faq-list" id="faq-list">
+          <!-- Renderizado dinámicamente desde config.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong id="footer-brand-name">Trazo Claro Editorial</strong>
+        <p id="footer-location">Madrid, España · Envíos a todo el mundo vía Amazon</p>
+      </div>
+
+      <div class="footer-links">
+        <a href="#colecciones">Colecciones</a>
+        <a href="#calidad">Calidad</a>
+        <a href="#muestras">Muestras gratis</a>
+        <a id="footer-instagram" href="#" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a id="footer-email" href="mailto:hola@tudominio.com">Contacto</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <small id="footer-copy"></small>
+    </div>
+  </footer>
+
+  <!-- Modal de detalle de colección -->
+  <div class="modal-backdrop" id="collection-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Cerrar detalle">
+        <i class="ph ph-x" aria-hidden="true"></i>
+      </button>
+      <div class="modal-media">
+        <img id="modal-image" src="" alt="" />
+      </div>
+      <div class="modal-body">
+        <span class="badge" id="modal-badge"></span>
+        <h3 id="modal-title"></h3>
+        <p id="modal-summary"></p>
+        <ul class="modal-highlights" id="modal-highlights"></ul>
+        <p class="modal-specs" id="modal-specs"></p>
+        <div class="modal-actions">
+          <a
+            class="btn btn-primary"
+            id="modal-amazon-cta"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver colección en Amazon
+            <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+          </a>
+          <a class="btn btn-secondary" href="#muestras" id="modal-sample-cta">
+            Pedir láminas gratis
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="reactbits.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
