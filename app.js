@@ -60,7 +60,10 @@
 
   function applyBrand() {
     document.title = `${cfg.brand.name}: Libros para colorear en Amazon`;
-    $("#brand-mark").textContent = cfg.brand.shortMark;
+    const brandMark = $("#brand-mark");
+    if (brandMark && !brandMark.querySelector("img")) {
+      brandMark.textContent = cfg.brand.shortMark;
+    }
     $("#brand-name").textContent = cfg.brand.name;
     $("#footer-brand-name").textContent = cfg.brand.name;
     $("#footer-location").textContent = cfg.brand.location;
