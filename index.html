@@ -43,6 +43,7 @@
 
       <nav class="nav-desktop" aria-label="Navegación principal">
         <a href="#inicio" data-nav-section="inicio" class="is-active" aria-current="location">Inicio</a>
+        <a href="#libros" data-nav-section="libros">Libros</a>
         <a href="#colecciones" data-nav-section="colecciones">Colecciones</a>
         <a href="#calidad" data-nav-section="calidad">Calidad</a>
         <a href="#muestras" data-nav-section="muestras">Láminas gratis</a>
@@ -51,8 +52,9 @@
 
       <div class="header-actions">
         <div class="store-switcher" role="group" aria-label="Seleccionar tienda de Amazon">
-          <button type="button" class="store-btn is-active" data-store="es" aria-pressed="true">ES</button>
-          <button type="button" class="store-btn" data-store="com" aria-pressed="false">INT</button>
+          <span class="store-label" aria-hidden="true">Tienda</span>
+          <button type="button" class="store-btn is-active" data-store="es" aria-pressed="true" title="Amazon España">ES</button>
+          <button type="button" class="store-btn" data-store="com" aria-pressed="false" title="Amazon.com: EE. UU., Latinoamérica y resto del mundo">INT</button>
         </div>
         <a
           class="btn btn-primary btn-sm"
@@ -61,7 +63,7 @@
           target="_blank"
           rel="noopener noreferrer"
         >
-          <span>Ver en Amazon</span>
+          <span id="nav-amazon-label">Ver en Amazon</span>
           <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
         </a>
         <button
@@ -80,6 +82,7 @@
     <div class="mobile-menu" id="mobile-menu" hidden>
       <div class="container mobile-menu-inner">
         <a href="#inicio" data-nav-section="inicio" class="is-active" aria-current="location">Inicio</a>
+        <a href="#libros" data-nav-section="libros">Libros</a>
         <a href="#colecciones" data-nav-section="colecciones">Colecciones</a>
         <a href="#calidad" data-nav-section="calidad">Calidad</a>
         <a href="#muestras" data-nav-section="muestras">Láminas gratis</a>
@@ -116,8 +119,8 @@
           </p>
 
           <div class="hero-actions" data-rb-reveal data-rb-delay="180">
-            <a class="btn btn-primary btn-lg" href="#colecciones" data-rb-magnet="0.14">
-              Explorar colecciones
+            <a class="btn btn-primary btn-lg" href="#libros" data-rb-magnet="0.14">
+              Ver los libros
               <i class="ph ph-arrow-down-right" aria-hidden="true"></i>
             </a>
             <a class="btn btn-secondary btn-lg" href="#muestras">
@@ -144,29 +147,38 @@
 
         <div class="hero-media">
           <figure class="hero-specimen">
-            <div class="photo-frame rb-tilt-card" data-rb-tilt="4">
-              <picture>
-                <source
-                  type="image/avif"
-                  srcset="assets/hero-studio-480.avif 480w, assets/hero-studio-800.avif 800w, assets/hero-studio-1152.avif 1152w"
-                  sizes="(max-width: 1024px) min(560px, 92vw), 560px"
-                />
-                <source
-                  type="image/webp"
-                  srcset="assets/hero-studio-480.webp 480w, assets/hero-studio-800.webp 800w, assets/hero-studio-1152.webp 1152w"
-                  sizes="(max-width: 1024px) min(560px, 92vw), 560px"
-                />
-                <img
-                  src="assets/hero-studio.jpg"
-                  alt="Libro cuadrado para colorear abierto sobre un escritorio iluminado junto a rotuladores de alcohol y lápices de colores"
-                  width="1152"
-                  height="864"
-                  loading="eager"
-                  fetchpriority="high"
-                  decoding="async"
-                />
-              </picture>
-              <div class="rb-tilt-glare" aria-hidden="true"></div>
+            <div class="book-stage" id="book-stage">
+              <a class="book3d" id="book3d" href="#libros" target="_blank" rel="noopener noreferrer">
+                <div class="book3d-inner" id="book3d-inner">
+                  <div class="book3d-base">
+                    <img data-slot="4" src="assets/pages/7-dias-creacion-4.webp" alt="" width="520" height="520" decoding="async" />
+                  </div>
+                  <div class="book3d-leaf" data-leaf="1">
+                    <div class="book3d-face book3d-front">
+                      <img data-slot="2" src="assets/pages/7-dias-creacion-2.webp" alt="" width="520" height="520" decoding="async" />
+                    </div>
+                    <div class="book3d-face book3d-back">
+                      <img data-slot="3" src="assets/pages/7-dias-creacion-3.webp" alt="" width="520" height="520" decoding="async" />
+                    </div>
+                  </div>
+                  <div class="book3d-leaf" data-leaf="0">
+                    <div class="book3d-face book3d-front book3d-cover">
+                      <picture>
+                        <source type="image/avif" data-slot="cover-avif" srcset="assets/book-7-dias-creacion-320.avif 320w, assets/book-7-dias-creacion-640.avif 640w" sizes="(max-width: 768px) 45vw, 260px" />
+                        <source type="image/webp" data-slot="cover-webp" srcset="assets/book-7-dias-creacion-320.webp 320w, assets/book-7-dias-creacion-640.webp 640w" sizes="(max-width: 768px) 45vw, 260px" />
+                        <img data-slot="cover" src="assets/book-7-dias-creacion.jpg" alt="" width="640" height="649" fetchpriority="high" decoding="async" />
+                      </picture>
+                    </div>
+                    <div class="book3d-face book3d-back">
+                      <img data-slot="1" src="assets/pages/7-dias-creacion-1.webp" alt="" width="520" height="520" decoding="async" />
+                    </div>
+                  </div>
+                </div>
+              </a>
+              <p class="book3d-caption">
+                <span>Hojeando:</span>
+                <strong id="book3d-title">Los 7 Días de la Creación</strong>
+              </p>
             </div>
             <figcaption class="specimen-meta" aria-label="Especificación de impresión">
               <span class="specimen-item"><strong>300 DPI</strong> fondo blanco puro</span>
@@ -178,21 +190,21 @@
       </div>
     </section>
 
-    <!-- Sección de Colecciones Generales -->
-    <section class="section section-surface" id="colecciones">
+    <!-- Libros publicados -->
+    <section class="section section-surface" id="libros">
       <div class="container">
         <div class="section-head" data-rb-reveal>
           <div>
-            <span class="section-kicker">Colecciones</span>
-            <h2>Libros para niños, jóvenes y familias</h2>
+            <span class="section-kicker">Libros publicados</span>
+            <h2>Elige tu libro y cómpralo en Amazon</h2>
           </div>
           <p class="section-intro">
-            Publicamos títulos nuevos en tres líneas principales. Mira aquí qué trae cada
-            una y entra directo al catálogo en Amazon.
+            Todos son de formato cuadrado, con dibujos a una sola cara y una hoja para
+            probar colores. Amazon se encarga de la impresión y el envío.
           </p>
         </div>
 
-        <div class="filter-bar" role="tablist" aria-label="Filtrar colecciones">
+        <div class="filter-bar" role="tablist" aria-label="Filtrar libros por colección">
           <button type="button" class="filter-chip is-active" data-filter="all" role="tab" aria-selected="true">
             Todas las líneas
           </button>
@@ -205,6 +217,33 @@
           <button type="button" class="filter-chip" data-filter="biblia" role="tab" aria-selected="false">
             Historias de la Biblia
           </button>
+        </div>
+
+        <div class="books-grid" id="books-grid">
+          <!-- Renderizado dinámicamente desde config.js -->
+        </div>
+
+        <p class="books-more">
+          <a id="author-page-cta" href="#" target="_blank" rel="noopener noreferrer">
+            Ver todos mis libros en Amazon
+            <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Sección de Colecciones Generales -->
+    <section class="section" id="colecciones">
+      <div class="container">
+        <div class="section-head" data-rb-reveal>
+          <div>
+            <span class="section-kicker">Colecciones</span>
+            <h2>Libros para niños, jóvenes y familias</h2>
+          </div>
+          <p class="section-intro">
+            Publicamos títulos nuevos en tres líneas principales. Mira aquí qué trae cada
+            una y entra directo al catálogo en Amazon.
+          </p>
         </div>
 
         <div class="collections-grid" id="collections-grid">
@@ -392,6 +431,9 @@
     </div>
   </footer>
 
+  <!-- Aviso al cambiar de tienda -->
+  <div class="store-toast" id="store-toast" role="status" aria-live="polite"></div>
+
   <!-- Barra fija de compra en móvil -->
   <div class="mobile-buy-bar" id="mobile-buy-bar" aria-hidden="true">
     <a
@@ -423,15 +465,9 @@
         <ul class="modal-highlights" id="modal-highlights"></ul>
         <p class="modal-specs" id="modal-specs"></p>
         <div class="modal-actions">
-          <a
-            class="btn btn-primary"
-            id="modal-amazon-cta"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ver colección en Amazon
-            <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+          <a class="btn btn-primary" id="modal-books-cta" href="#libros">
+            Ver los libros de esta línea
+            <i class="ph ph-arrow-down" aria-hidden="true"></i>
           </a>
           <a class="btn btn-secondary" href="#muestras" id="modal-sample-cta">
             Pedir láminas gratis

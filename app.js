@@ -2,19 +2,60 @@
   const cfg = window.STORE_CONFIG;
   if (!cfg) return;
 
-  let activeStore = "es";
+  let activeStore = detectStore();
   let activeFilter = "all";
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-  function getStoreUrl(collection) {
-    if (collection) {
-      return activeStore === "es"
-        ? collection.amazonUrlEs || cfg.stores.es.url
-        : collection.amazonUrlCom || cfg.stores.com.url;
-    }
-    return cfg.stores[activeStore].url;
+  // Tienda por defecto: la elegida antes; si no, Amazon España para visitantes
+  // de España y Amazon.com para el resto (Latinoamérica y otros países).
+  function detectStore() {
+    try {
+      const saved = localStorage.getItem("store");
+      if (saved === "es" || saved === "com") return saved;
+    } catch {}
+    const lang = (navigator.language || "").toLowerCase();
+    const zone = (Intl.DateTimeFormat().resolvedOptions().timeZone || "").toLowerCase();
+    if (lang === "es-es" || /^(ca|eu|gl)\b/.test(lang)) return "es";
+    if (zone === "europe/madrid" || zone === "atlantic/canary" || zone === "africa/ceuta") return "es";
+    return lang.startsWith("es") && !lang.includes("-") ? "es" : "com";
+  }
+
+  function withTag(url) {
+    const tag = cfg.stores[activeStore].associateTag;
+    if (!tag) return url;
+    const u = new URL(url);
+    u.searchParams.set("tag", tag);
+    return u.toString();
+  }
+
+  function getStoreUrl() {
+    const store = cfg.stores[activeStore];
+    return withTag(store.authorPageUrl || store.url);
+  }
+
+  function getBookUrl(book) {
+    const store = cfg.stores[activeStore];
+    const asin = activeStore === "es" ? book.asinEs : book.asinCom;
+    const url = asin
+      ? `https://${store.domain}/dp/${asin}`
+      : `https://${store.domain}/s?k=${encodeURIComponent(`${book.searchTitle} ${cfg.brand.authorName}`)}&i=stripbooks`;
+    return withTag(url);
+  }
+
+  function booksIn(category) {
+    return (cfg.books || []).filter((b) => category === "all" || b.collection === category);
+  }
+
+  function showBooks(category) {
+    activeFilter = category;
+    $$(".filter-chip").forEach((c) => {
+      const active = c.dataset.filter === category;
+      c.classList.toggle("is-active", active);
+      c.setAttribute("aria-selected", String(active));
+    });
+    renderBooks();
   }
 
   function applyBrand() {
@@ -57,7 +98,7 @@
     const storeUrl = getStoreUrl();
     const storeLabel = cfg.stores[activeStore].label;
 
-    ["#nav-amazon-cta", "#mobile-amazon-cta", "#quality-amazon-cta", "#banner-amazon-cta", "#sticky-amazon-cta"].forEach(
+    ["#nav-amazon-cta", "#mobile-amazon-cta", "#quality-amazon-cta", "#banner-amazon-cta", "#sticky-amazon-cta", "#author-page-cta"].forEach(
       (id) => {
         const el = $(id);
         if (el) {
@@ -67,15 +108,80 @@
       }
     );
 
-    renderCollections();
+    $$(".store-btn").forEach((b) => {
+      const isActive = b.dataset.store === activeStore;
+      b.classList.toggle("is-active", isActive);
+      b.setAttribute("aria-pressed", String(isActive));
+    });
+
+    const domain = cfg.stores[activeStore].domain.replace("www.", "");
+    $("#nav-amazon-label").textContent = `Ver en ${domain.charAt(0).toUpperCase()}${domain.slice(1)}`;
+    $("#sticky-amazon-cta span").textContent = `Ver libros en ${domain.charAt(0).toUpperCase()}${domain.slice(1)}`;
+
+    renderBooks();
+  }
+
+  let toastTimer;
+  function showStoreToast() {
+    const toast = $("#store-toast");
+    toast.textContent =
+      activeStore === "es"
+        ? "Listo: los enlaces abren ahora Amazon España."
+        : "Listo: los enlaces abren ahora Amazon.com (EE. UU., Latinoamérica y resto del mundo).";
+    toast.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 3200);
+  }
+
+  function renderBooks() {
+    const grid = $("#books-grid");
+    const items = booksIn(activeFilter);
+    const storeShort = activeStore === "es" ? "Amazon.es" : "Amazon.com";
+
+    grid.innerHTML = items
+      .map((book) => {
+        const collection = cfg.collections.find((c) => c.category === book.collection);
+        const price = activeStore === "es" ? book.priceEs : book.priceCom;
+        const sources = (ext) => `${book.cover}-320.${ext} 320w, ${book.cover}-640.${ext} 640w`;
+        const sizes = "(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 270px";
+        return `
+      <article class="book-card" style="--tone: ${(collection && collection.tone) || "var(--main)"}">
+        <a class="book-cover" href="${getBookUrl(book)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+          <picture>
+            <source type="image/avif" srcset="${sources("avif")}" sizes="${sizes}" />
+            <source type="image/webp" srcset="${sources("webp")}" sizes="${sizes}" />
+            <img src="${book.cover}.jpg" alt="" width="640" height="649" loading="lazy" decoding="async" />
+          </picture>
+        </a>
+        <div class="book-body">
+          <div class="book-tags">
+            <span class="badge">${collection ? collection.shortLabel : ""}</span>
+            <span class="book-lang">${book.language}</span>
+          </div>
+          <h3>${book.title}</h3>
+          <p>${book.subtitle}</p>
+          <ul class="book-meta" aria-label="Datos del libro">
+            <li>${book.illustrations} dibujos</li>
+            <li>${book.pages} págs.</li>
+            <li>${book.audience}</li>
+          </ul>
+          <div class="book-buy">
+            ${price ? `<span class="book-price">${price}</span>` : ""}
+            <a class="btn btn-primary btn-sm" href="${getBookUrl(book)}" target="_blank" rel="noopener noreferrer"
+               aria-label="Ver ${book.title} en ${storeShort}">
+              Ver en ${storeShort}
+              <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </article>`;
+      })
+      .join("");
   }
 
   function renderCollections() {
     const grid = $("#collections-grid");
-    const items =
-      activeFilter === "all"
-        ? cfg.collections
-        : cfg.collections.filter((c) => c.category === activeFilter);
+    const items = cfg.collections;
 
     grid.innerHTML = items
       .map(
@@ -94,14 +200,9 @@
           <p>${item.summary}</p>
           <div class="collection-specs">${item.specs}</div>
           <div class="collection-actions">
-            <a
-              class="btn btn-primary btn-sm"
-              href="${getStoreUrl(item)}"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Ver en Amazon
-              <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+            <a class="btn btn-primary btn-sm" href="#libros" data-show-books="${item.category}">
+              Ver sus libros (${booksIn(item.category).length})
+              <i class="ph ph-arrow-down" aria-hidden="true"></i>
             </a>
             <button
               type="button"
@@ -118,6 +219,9 @@
 
     $$("[data-open-modal]").forEach((btn) => {
       btn.addEventListener("click", () => openModal(btn.dataset.openModal));
+    });
+    $$("[data-show-books]").forEach((link) => {
+      link.addEventListener("click", () => showBooks(link.dataset.showBooks));
     });
 
     if (window.ReactBits) {
@@ -188,7 +292,7 @@
     $("#modal-title").textContent = item.title;
     $("#modal-summary").textContent = item.summary;
     $("#modal-specs").textContent = item.specs;
-    $("#modal-amazon-cta").href = getStoreUrl(item);
+    $("#modal-books-cta").dataset.category = item.category;
     $("#modal-highlights").innerHTML = item.highlights.map((h) => `<li>${h}</li>`).join("");
 
     modal.hidden = false;
@@ -206,26 +310,20 @@
     // Selector de tienda Amazon ES / INT
     $$(".store-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (btn.dataset.store === activeStore) return;
         activeStore = btn.dataset.store;
-        $$(".store-btn").forEach((b) => {
-          const isActive = b === btn;
-          b.classList.toggle("is-active", isActive);
-          b.setAttribute("aria-pressed", String(isActive));
-        });
+        try {
+          localStorage.setItem("store", activeStore);
+        } catch {}
         updateStoreLinks();
+        showStoreToast();
       });
     });
 
     // Filtros de colecciones
     $$(".filter-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
-        activeFilter = chip.dataset.filter;
-        $$(".filter-chip").forEach((c) => {
-          const active = c === chip;
-          c.classList.toggle("is-active", active);
-          c.setAttribute("aria-selected", String(active));
-        });
-        renderCollections();
+        showBooks(chip.dataset.filter);
       });
     });
 
@@ -247,6 +345,10 @@
     // Modal
     $("#modal-close").addEventListener("click", closeModal);
     $("#modal-sample-cta").addEventListener("click", closeModal);
+    $("#modal-books-cta").addEventListener("click", (e) => {
+      showBooks(e.currentTarget.dataset.category);
+      closeModal();
+    });
     $("#collection-modal").addEventListener("click", (e) => {
       if (e.target.id === "collection-modal") closeModal();
     });
@@ -307,7 +409,7 @@
     const navLinks = $$("[data-nav-section]");
     if (!navLinks.length) return;
 
-    const sectionIds = ["colecciones", "calidad", "muestras", "preguntas"];
+    const sectionIds = ["libros", "colecciones", "calidad", "muestras", "preguntas"];
     const sections = sectionIds
       .map((id) => document.getElementById(id))
       .filter(Boolean);
@@ -385,6 +487,104 @@
     onScroll();
   }
 
+  // Libro 3D del hero: se abre, pasa una página, se cierra y cambia al siguiente libro.
+  function setupHeroBook() {
+    const stage = $("#book-stage");
+    const book = $("#book3d");
+    const books = cfg.books || [];
+    if (!stage || !books.length) return;
+
+    const leaves = [book.querySelector('[data-leaf="0"]'), book.querySelector('[data-leaf="1"]')];
+    const slot = (name) => book.querySelector(`[data-slot="${name}"]`);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const pagePath = (b, n) => `assets/pages/${b.id}-${n}.webp`;
+    let index = 0;
+    let running = false;
+    let visible = true;
+
+    function preload(b) {
+      return Promise.all(
+        [`${b.cover}.jpg`, ...[1, 2, 3, 4].map((n) => pagePath(b, n))].map(
+          (src) =>
+            new Promise((resolve) => {
+              const img = new Image();
+              img.onload = img.onerror = resolve;
+              img.src = src;
+            })
+        )
+      );
+    }
+
+    function applyBook(b) {
+      slot("cover").src = `${b.cover}.jpg`;
+      slot("cover-avif").srcset = `${b.cover}-320.avif 320w, ${b.cover}-640.avif 640w`;
+      slot("cover-webp").srcset = `${b.cover}-320.webp 320w, ${b.cover}-640.webp 640w`;
+      [1, 2, 3, 4].forEach((n) => (slot(n).src = pagePath(b, n)));
+      $("#book3d-title").textContent = b.title;
+      book.href = getBookUrl(b);
+      book.setAttribute("aria-label", `Ver ${b.title} en Amazon`);
+    }
+
+    function setOpen(open) {
+      book.classList.toggle("is-open", open);
+    }
+    function flip(i, on) {
+      leaves[i].classList.toggle("is-flipped", on);
+    }
+
+    applyBook(books[0]);
+    book.addEventListener("click", () => {
+      book.href = getBookUrl(books[index]);
+    });
+
+    if (reduced) {
+      setOpen(true);
+      flip(0, true);
+      return;
+    }
+
+    async function until(ms) {
+      await wait(ms);
+      while (!visible || document.hidden) await wait(400);
+    }
+
+    async function loop() {
+      if (running) return;
+      running = true;
+      while (true) {
+        await until(900);
+        setOpen(true);
+        flip(0, true);
+        await until(2600);
+        flip(1, true);
+        await until(2800);
+        flip(1, false);
+        await wait(350);
+        flip(0, false);
+        setOpen(false);
+        await until(1500);
+        if (books.length > 1) {
+          const next = (index + 1) % books.length;
+          await preload(books[next]);
+          stage.classList.add("is-swapping");
+          await wait(380);
+          index = next;
+          applyBook(books[index]);
+          await wait(60);
+          stage.classList.remove("is-swapping");
+        }
+      }
+    }
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        visible = entries[0].isIntersecting;
+      }).observe(stage);
+    }
+    loop();
+  }
+
   function setupMobileBuyBar() {
     const bar = $("#mobile-buy-bar");
     const link = $("#sticky-amazon-cta");
@@ -415,10 +615,12 @@
   applyBrand();
   renderPillars();
   renderFaqs();
+  renderCollections();
   updateStoreLinks();
   setupInteractions();
   setupScrollSpy();
   setupMobileBuyBar();
+  setupHeroBook();
   if (window.ReactBits) {
     window.ReactBits.init();
   }

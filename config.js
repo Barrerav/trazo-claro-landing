@@ -19,18 +19,96 @@ window.STORE_CONFIG = {
     contactEmail: "",
   },
 
+  // authorPageUrl: tu página de autor en Amazon (Author Central). Si está vacía se usa url.
+  // associateTag: tu ID de Amazon Afiliados (ej. "trazoclaro-21") para medir ventas. Opcional.
   stores: {
     es: {
       label: "Amazon España",
       shortLabel: "ES",
+      domain: "www.amazon.es",
       url: "https://www.amazon.es/s?k=Vicente+Barrera+Fonseca+libros+para+colorear",
+      authorPageUrl: "",
+      associateTag: "",
     },
     com: {
       label: "Amazon EE. UU. / Internacional",
       shortLabel: "INT",
+      domain: "www.amazon.com",
       url: "https://www.amazon.com/s?k=Vicente+Barrera+Fonseca+coloring+book",
+      authorPageUrl: "",
+      associateTag: "",
     },
   },
+
+  // Libros publicados. Para enlazar directo a la ficha pega el ASIN de cada tienda
+  // (lo ves en KDP > Estantería, o en la URL de Amazon: /dp/ASIN). Si está vacío,
+  // el botón busca el título exacto en Amazon. price es opcional (ej. "7,99 €").
+  books: [
+    {
+      id: "7-dias-creacion",
+      collection: "biblia",
+      title: "Los 7 Días de la Creación",
+      subtitle: "Cuento para colorear de Génesis 1 y 2",
+      searchTitle: "Los 7 Días de la Creación Cuento para Colorear",
+      language: "Español",
+      audience: "4 a 8 años",
+      pages: 92,
+      illustrations: 40,
+      cover: "assets/book-7-dias-creacion",
+      asinEs: "",
+      asinCom: "",
+      priceEs: "",
+      priceCom: "",
+    },
+    {
+      id: "taller-topo",
+      collection: "jovenes",
+      title: "El Taller del Topo",
+      subtitle: "Libro para colorear cozy & comfy",
+      searchTitle: "El Taller del Topo Libro para Colorear Cozy Comfy",
+      language: "Español",
+      audience: "Niños, jóvenes y adultos",
+      pages: 84,
+      illustrations: 40,
+      cover: "assets/book-taller-topo",
+      asinEs: "",
+      asinCom: "",
+      priceEs: "",
+      priceCom: "",
+    },
+    {
+      id: "forest-ponies",
+      collection: "ninos",
+      title: "Enchanted Forest Ponies",
+      subtitle: "Ponis, cervatillos y flores mágicas",
+      searchTitle: "Enchanted Forest Ponies Coloring Book for Girls",
+      language: "Inglés",
+      audience: "6 a 10 años",
+      pages: 84,
+      illustrations: 40,
+      cover: "assets/book-forest-ponies",
+      asinEs: "",
+      asinCom: "",
+      priceEs: "",
+      priceCom: "",
+    },
+    {
+      id: "cozy-friends",
+      collection: "jovenes",
+      title: "Cozy Friends at Home",
+      subtitle: "Capibaras, ositos y gatitos en casa",
+      searchTitle: "Cozy Friends at Home Cute Comfy Coloring Book",
+      language: "Inglés",
+      audience: "Niños, jóvenes y adultos",
+      pages: 84,
+      illustrations: 40,
+      cover: "assets/book-cozy-friends",
+      asinEs: "",
+      asinCom: "",
+      priceEs: "",
+      priceCom: "",
+    },
+  ],
 
   leadMagnet: {
     // MailerLite: en tu formulario incrustado, copia la URL del atributo action del <form>.
@@ -49,6 +127,7 @@ window.STORE_CONFIG = {
       id: "infantil",
       tone: "#f2a93b",
       category: "ninos",
+      shortLabel: "Niños y cuentos",
       badge: "Infantil · 4 a 9 años",
       title: "Cuentos y aventuras para niños",
       summary:
@@ -62,13 +141,12 @@ window.STORE_CONFIG = {
         "Pensados para tardes tranquilas en casa o viajes largos",
       ],
       specs: "Formato 8.5 × 8.5 in · Papel a una cara · Ediciones en español e inglés",
-      amazonUrlEs: "https://www.amazon.es/s?k=Vicente+Barrera+Fonseca",
-      amazonUrlCom: "https://www.amazon.com/s?k=Vicente+Barrera+Fonseca",
     },
     {
       id: "jovenes",
       tone: "#8fb48a",
       category: "jovenes",
+      shortLabel: "Jóvenes y cozy",
       badge: "Jóvenes y adultos · Cozy y relajación",
       title: "Dibujos cozy y antiestrés",
       summary:
@@ -82,13 +160,12 @@ window.STORE_CONFIG = {
         "Hoja inicial con 25 casillas para probar tus colores",
       ],
       specs: "Formato 8.5 × 8.5 in · Apto para marcadores de alcohol · 300 DPI",
-      amazonUrlEs: "https://www.amazon.es/s?k=Vicente+Barrera+Fonseca",
-      amazonUrlCom: "https://www.amazon.com/s?k=Vicente+Barrera+Fonseca",
     },
     {
       id: "biblia",
       tone: "#7fa8d6",
       category: "biblia",
+      shortLabel: "Historias de la Biblia",
       badge: "Familias · Catequesis y escuela dominical",
       title: "Historias de la Biblia ilustradas",
       summary:
@@ -102,8 +179,6 @@ window.STORE_CONFIG = {
         "Ediciones adaptadas tanto para niños pequeños como para jóvenes",
       ],
       specs: "Formato 8.5 × 8.5 in · Doble página narrada · Impresión nítida",
-      amazonUrlEs: "https://www.amazon.es/s?k=Vicente+Barrera+Fonseca",
-      amazonUrlCom: "https://www.amazon.com/s?k=Vicente+Barrera+Fonseca",
     },
   ],
 
