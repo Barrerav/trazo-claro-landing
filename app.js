@@ -59,7 +59,6 @@
   }
 
   function applyBrand() {
-    document.title = `${cfg.brand.name}: Libros para colorear en Amazon`;
     const brandMark = $("#brand-mark");
     if (brandMark && !brandMark.querySelector("img")) {
       brandMark.textContent = cfg.brand.shortMark;
@@ -155,7 +154,7 @@
           <picture>
             <source type="image/avif" srcset="${sources("avif")}" sizes="${sizes}" />
             <source type="image/webp" srcset="${sources("webp")}" sizes="${sizes}" />
-            <img src="${book.cover}.jpg" alt="" width="640" height="649" loading="lazy" decoding="async" />
+            <img src="${book.cover}.jpg" alt="Portada del libro para colorear ${book.title}" width="640" height="649" loading="lazy" decoding="async" />
           </picture>
         </a>
         <div class="book-body">

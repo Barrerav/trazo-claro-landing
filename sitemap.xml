@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://trazo-claro-landing.vercel.app/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <image:image><image:loc>https://trazo-claro-landing.vercel.app/assets/book-7-dias-creacion.jpg</image:loc></image:image>
+    <image:image><image:loc>https://trazo-claro-landing.vercel.app/assets/book-taller-topo.jpg</image:loc></image:image>
+    <image:image><image:loc>https://trazo-claro-landing.vercel.app/assets/book-forest-ponies.jpg</image:loc></image:image>
+    <image:image><image:loc>https://trazo-claro-landing.vercel.app/assets/book-cozy-friends.jpg</image:loc></image:image>
+  </url>
+</urlset>
