@@ -115,10 +115,12 @@
     });
 
     const domain = cfg.stores[activeStore].domain.replace("www.", "");
-    $("#nav-amazon-label").textContent = `Ver en ${domain.charAt(0).toUpperCase()}${domain.slice(1)}`;
-    $("#sticky-amazon-cta span").textContent = `Ver libros en ${domain.charAt(0).toUpperCase()}${domain.slice(1)}`;
+    const storePretty = `${domain.charAt(0).toUpperCase()}${domain.slice(1)}`;
+    $("#nav-amazon-label").textContent = `Ver en ${storePretty}`;
+    $("#sticky-amazon-cta span").textContent = `Ver libros en ${storePretty}`;
 
     renderBooks();
+    if (syncHeroBookStore) syncHeroBookStore();
   }
 
   let toastTimer;
@@ -487,25 +489,87 @@
     onScroll();
   }
 
-  // Libro 3D del hero: se abre, pasa una página, se cierra y cambia al siguiente libro.
+  let syncHeroBookStore = null;
+
+  // Libro 3D del hero: animación fiel (hojas por delante), reverso auténtico,
+  // pausa al pasar el cursor y control manual de páginas y títulos.
   function setupHeroBook() {
+    const specimen = $("#hero-specimen");
     const stage = $("#book-stage");
     const book = $("#book3d");
+    const dotsWrap = $("#book3d-dots");
+    const prevBtn = $("#book3d-prev");
+    const nextBtn = $("#book3d-next");
+    const amazonLink = $("#book3d-amazon");
+    const amazonLabel = $("#book3d-amazon-label");
+    const stepBadge = $("#book3d-step");
+    const titleEl = $("#book3d-title");
+    const hintEl = $("#book3d-hint");
     const books = cfg.books || [];
-    if (!stage || !books.length) return;
+    if (!stage || !book || !books.length) return;
 
-    const leaves = [book.querySelector('[data-leaf="0"]'), book.querySelector('[data-leaf="1"]')];
+    const leaves = [
+      book.querySelector('[data-leaf="0"]'),
+      book.querySelector('[data-leaf="1"]'),
+    ];
     const slot = (name) => book.querySelector(`[data-slot="${name}"]`);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const pagePath = (b, n) => `assets/pages/${b.id}-${n}.webp`;
-    let index = 0;
-    let running = false;
+
+    const STEP_LABELS = ["Portada", "Interior 1/2", "Interior 2/2"];
+    const STEP_DURATIONS = [2200, 3200, 3200];
+
+    let bookIndex = 0;
+    let step = 0; // 0 = portada cerrada, 1 = pliego 1, 2 = pliego 2
     let visible = true;
+    let paused = false;
+    let busy = false;
+    let autoTimer = null;
+    let interacted = false;
+
+    function buildLeftPage(b, spreadIdx) {
+      const p = b.preview || { mode: "single-sided", lang: "es" };
+      if (p.mode === "story" && p.spreads && p.spreads[spreadIdx]) {
+        const s = p.spreads[spreadIdx];
+        return `
+          <div class="book3d-story">
+            <span class="book3d-story-kicker">${s.kicker}</span>
+            <h4 class="book3d-story-title">${s.heading}</h4>
+            <p class="book3d-story-body">${s.body}</p>
+            <blockquote class="book3d-story-verse">${s.verse}</blockquote>
+          </div>`;
+      }
+      const isEn = p.lang === "en";
+      if (spreadIdx === 0) {
+        return `
+          <div class="book3d-tip">
+            <div class="book3d-tip-box">
+              <p class="book3d-tip-title">${isEn ? "Single-Sided Pages" : "Impresión a una cara"}</p>
+              <p class="book3d-tip-text">${
+                isEn
+                  ? "Every drawing is printed on the right page with a blank reverse to protect the next illustration."
+                  : "Cada dibujo va en la página derecha con reverso en blanco para proteger la siguiente lámina."
+              }</p>
+            </div>
+            <div class="book3d-swatches" aria-hidden="true">
+              <span class="book3d-swatches-label">${isEn ? "25 color test swatches included" : "Incluye 25 casillas de prueba"}</span>
+              <div class="book3d-swatches-grid">${"<span></span>".repeat(10)}</div>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="book3d-blank">
+          <span class="book3d-blank-badge">
+            <i class="ph ph-check-circle" aria-hidden="true"></i>
+            <span>${isEn ? "Blank reverse · marker-friendly" : "Reverso en blanco · apto rotuladores"}</span>
+          </span>
+        </div>`;
+    }
 
     function preload(b) {
       return Promise.all(
-        [`${b.cover}.jpg`, ...[1, 2, 3, 4].map((n) => pagePath(b, n))].map(
+        [`${b.cover}-640.webp`, pagePath(b, 1), pagePath(b, 2)].map(
           (src) =>
             new Promise((resolve) => {
               const img = new Image();
@@ -516,73 +580,230 @@
       );
     }
 
+    function updateStoreLink() {
+      const b = books[bookIndex];
+      const domain = cfg.stores[activeStore].domain.replace("www.", "");
+      const storePretty = `${domain.charAt(0).toUpperCase()}${domain.slice(1)}`;
+      amazonLink.href = getBookUrl(b);
+      amazonLink.setAttribute("aria-label", `Ver ${b.title} en ${storePretty}`);
+      amazonLabel.textContent = `Ver en ${storePretty}`;
+    }
+
+    syncHeroBookStore = updateStoreLink;
+
+    function updateDots() {
+      if (!dotsWrap) return;
+      dotsWrap.querySelectorAll(".book3d-dot").forEach((dot, idx) => {
+        const active = idx === bookIndex;
+        dot.classList.toggle("is-active", active);
+        dot.setAttribute("aria-selected", String(active));
+      });
+    }
+
     function applyBook(b) {
       slot("cover").src = `${b.cover}.jpg`;
+      slot("cover").alt = `Portada de ${b.title}`;
       slot("cover-avif").srcset = `${b.cover}-320.avif 320w, ${b.cover}-640.avif 640w`;
       slot("cover-webp").srcset = `${b.cover}-320.webp 320w, ${b.cover}-640.webp 640w`;
-      [1, 2, 3, 4].forEach((n) => (slot(n).src = pagePath(b, n)));
-      $("#book3d-title").textContent = b.title;
-      book.href = getBookUrl(b);
-      book.setAttribute("aria-label", `Ver ${b.title} en Amazon`);
+
+      const p1 = (b.preview && b.preview.spreads && b.preview.spreads[0]?.page) || 1;
+      const p2 = (b.preview && b.preview.spreads && b.preview.spreads[1]?.page) || 2;
+      slot("page-1").src = pagePath(b, p1);
+      slot("page-2").src = pagePath(b, p2);
+      slot("left-1").innerHTML = buildLeftPage(b, 0);
+      slot("left-2").innerHTML = buildLeftPage(b, 1);
+
+      titleEl.textContent = b.title;
+      book.setAttribute("aria-label", `Hojear ${b.title}`);
+      updateStoreLink();
+      updateDots();
     }
 
-    function setOpen(open) {
-      book.classList.toggle("is-open", open);
-    }
-    function flip(i, on) {
-      leaves[i].classList.toggle("is-flipped", on);
-    }
-
-    applyBook(books[0]);
-    book.addEventListener("click", () => {
-      book.href = getBookUrl(books[index]);
-    });
-
-    if (reduced) {
-      setOpen(true);
-      flip(0, true);
-      return;
+    function applyStep(nextStep) {
+      step = nextStep;
+      book.classList.toggle("is-open", step > 0);
+      leaves[0].classList.toggle("is-flipped", step >= 1);
+      leaves[1].classList.toggle("is-flipped", step >= 2);
+      stepBadge.textContent = STEP_LABELS[step];
     }
 
-    async function until(ms) {
-      await wait(ms);
-      while (!visible || document.hidden) await wait(400);
+    function clearTimer() {
+      clearTimeout(autoTimer);
+      autoTimer = null;
     }
 
-    async function loop() {
-      if (running) return;
-      running = true;
-      while (true) {
-        await until(900);
-        setOpen(true);
-        flip(0, true);
-        await until(2600);
-        flip(1, true);
-        await until(2800);
-        flip(1, false);
-        await wait(350);
-        flip(0, false);
-        setOpen(false);
-        await until(1500);
-        if (books.length > 1) {
-          const next = (index + 1) % books.length;
-          await preload(books[next]);
-          stage.classList.add("is-swapping");
-          await wait(380);
-          index = next;
-          applyBook(books[index]);
-          await wait(60);
-          stage.classList.remove("is-swapping");
-        }
+    function scheduleNext(customDelay) {
+      clearTimer();
+      if (reduced || paused || !visible || document.hidden || busy) return;
+      const delay = typeof customDelay === "number" ? customDelay : STEP_DURATIONS[step];
+      autoTimer = setTimeout(() => {
+        advance(false);
+      }, delay);
+    }
+
+    async function swapToBook(targetIdx, targetStep = 0) {
+      if (busy) return;
+      busy = true;
+      clearTimer();
+
+      const nextBook = books[targetIdx];
+      const preloadPromise = preload(nextBook);
+
+      if (step === 2) {
+        applyStep(1);
+        await wait(reduced ? 0 : 280);
+      }
+      if (step === 1) {
+        applyStep(0);
+        await wait(reduced ? 0 : 520);
+      }
+
+      await preloadPromise;
+      stage.classList.add("is-swapping");
+      await wait(reduced ? 0 : 280);
+
+      bookIndex = targetIdx;
+      applyBook(nextBook);
+      applyStep(0);
+      await wait(reduced ? 0 : 40);
+      stage.classList.remove("is-swapping");
+
+      if (targetStep > 0) {
+        await wait(reduced ? 0 : 180);
+        applyStep(targetStep);
+      }
+
+      busy = false;
+      scheduleNext();
+    }
+
+    async function advance(fromUser) {
+      if (busy) return;
+      if (fromUser && !interacted) {
+        interacted = true;
+        if (hintEl) hintEl.classList.add("is-dismissed");
+      }
+      if (step < 2) {
+        applyStep(step + 1);
+        scheduleNext();
+      } else {
+        const nextIdx = (bookIndex + 1) % books.length;
+        await swapToBook(nextIdx, 0);
       }
     }
+
+    async function goBack() {
+      if (busy) return;
+      if (!interacted) {
+        interacted = true;
+        if (hintEl) hintEl.classList.add("is-dismissed");
+      }
+      if (step > 0) {
+        applyStep(step - 1);
+        scheduleNext();
+      } else {
+        const prevIdx = (bookIndex - 1 + books.length) % books.length;
+        await swapToBook(prevIdx, 1);
+      }
+    }
+
+    // Construir puntitos selectores de libro
+    if (dotsWrap) {
+      dotsWrap.innerHTML = books
+        .map(
+          (b, idx) =>
+            `<button type="button" class="book3d-dot${idx === 0 ? " is-active" : ""}" role="tab" aria-selected="${
+              idx === 0 ? "true" : "false"
+            }" aria-label="Ver ${b.title}" title="${b.title}" data-book-dot="${idx}"></button>`
+        )
+        .join("");
+
+      dotsWrap.addEventListener("click", (e) => {
+        const dot = e.target.closest("[data-book-dot]");
+        if (!dot) return;
+        const targetIdx = Number(dot.dataset.bookDot);
+        if (!interacted) {
+          interacted = true;
+          if (hintEl) hintEl.classList.add("is-dismissed");
+        }
+        if (targetIdx === bookIndex) {
+          advance(true);
+        } else {
+          swapToBook(targetIdx, 0);
+        }
+      });
+    }
+
+    // Interacción manual: clic/teclado en el libro y botones Anterior / Siguiente
+    book.addEventListener("click", () => advance(true));
+    book.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        advance(true);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        advance(true);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goBack();
+      }
+    });
+
+    if (nextBtn) nextBtn.addEventListener("click", () => advance(true));
+    if (prevBtn) prevBtn.addEventListener("click", () => goBack());
+
+    // Pausar auto-avance al pasar el cursor o enfocar controles
+    if (specimen) {
+      specimen.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") {
+          paused = true;
+          clearTimer();
+        }
+      });
+      specimen.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "mouse") {
+          paused = false;
+          scheduleNext(1400);
+        }
+      });
+      specimen.addEventListener("focusin", () => {
+        paused = true;
+        clearTimer();
+      });
+      specimen.addEventListener("focusout", (e) => {
+        if (!specimen.contains(e.relatedTarget)) {
+          paused = false;
+          scheduleNext(1400);
+        }
+      });
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        clearTimer();
+      } else {
+        scheduleNext(1200);
+      }
+    });
 
     if ("IntersectionObserver" in window) {
       new IntersectionObserver((entries) => {
         visible = entries[0].isIntersecting;
+        if (visible) {
+          scheduleNext(1000);
+        } else {
+          clearTimer();
+        }
       }).observe(stage);
     }
-    loop();
+
+    applyBook(books[0]);
+    if (reduced) {
+      applyStep(1);
+    } else {
+      applyStep(0);
+      scheduleNext(1400);
+    }
   }
 
   function setupMobileBuyBar() {

@@ -146,40 +146,81 @@
         </div>
 
         <div class="hero-media">
-          <figure class="hero-specimen">
+          <figure class="hero-specimen" id="hero-specimen">
             <div class="book-stage" id="book-stage">
-              <a class="book3d" id="book3d" href="#libros" target="_blank" rel="noopener noreferrer">
+              <div
+                class="book3d"
+                id="book3d"
+                role="button"
+                tabindex="0"
+                aria-label="Pasar página de Los 7 Días de la Creación"
+                title="Clic para pasar página"
+              >
                 <div class="book3d-inner" id="book3d-inner">
+                  <!-- Bloque izquierdo (contraportada y grosor cuando el libro se abre) -->
+                  <div class="book3d-left-stack" aria-hidden="true"></div>
+                  <!-- Bloque derecho base (segunda lámina + grosor de hojas) -->
                   <div class="book3d-base">
-                    <img data-slot="4" src="assets/pages/7-dias-creacion-4.webp" alt="" width="520" height="520" decoding="async" />
+                    <img data-slot="page-2" src="assets/pages/7-dias-creacion-2.webp" alt="" width="520" height="520" decoding="async" />
                   </div>
+                  <!-- Hoja interior (frente: lámina 1 | reverso: página izquierda del pliego 2) -->
                   <div class="book3d-leaf" data-leaf="1">
                     <div class="book3d-face book3d-front">
-                      <img data-slot="2" src="assets/pages/7-dias-creacion-2.webp" alt="" width="520" height="520" decoding="async" />
+                      <img data-slot="page-1" src="assets/pages/7-dias-creacion-1.webp" alt="" width="520" height="520" decoding="async" />
                     </div>
                     <div class="book3d-face book3d-back">
-                      <img data-slot="3" src="assets/pages/7-dias-creacion-3.webp" alt="" width="520" height="520" decoding="async" />
+                      <div class="book3d-left-page" data-slot="left-2"></div>
                     </div>
                   </div>
+                  <!-- Portada (frente: portada a color | reverso: página izquierda del pliego 1) -->
                   <div class="book3d-leaf" data-leaf="0">
                     <div class="book3d-face book3d-front book3d-cover">
                       <picture>
                         <source type="image/avif" data-slot="cover-avif" srcset="assets/book-7-dias-creacion-320.avif 320w, assets/book-7-dias-creacion-640.avif 640w" sizes="(max-width: 768px) 45vw, 260px" />
                         <source type="image/webp" data-slot="cover-webp" srcset="assets/book-7-dias-creacion-320.webp 320w, assets/book-7-dias-creacion-640.webp 640w" sizes="(max-width: 768px) 45vw, 260px" />
-                        <img data-slot="cover" src="assets/book-7-dias-creacion.jpg" alt="" width="640" height="649" fetchpriority="high" decoding="async" />
+                        <img data-slot="cover" src="assets/book-7-dias-creacion.jpg" alt="Portada de Los 7 Días de la Creación" width="640" height="649" fetchpriority="high" decoding="async" />
                       </picture>
                     </div>
                     <div class="book3d-face book3d-back">
-                      <img data-slot="1" src="assets/pages/7-dias-creacion-1.webp" alt="" width="520" height="520" decoding="async" />
+                      <div class="book3d-left-page" data-slot="left-1"></div>
                     </div>
                   </div>
                 </div>
-              </a>
-              <p class="book3d-caption">
-                <span>Hojeando:</span>
-                <strong id="book3d-title">Los 7 Días de la Creación</strong>
-              </p>
+              </div>
+              <span class="book3d-hint" id="book3d-hint" aria-hidden="true">
+                <i class="ph ph-hand-tap"></i>
+                <span>Clic para hojear</span>
+              </span>
             </div>
+
+            <div class="book3d-bar" aria-label="Control de vista previa de libros">
+              <div class="book3d-info">
+                <div class="book3d-title-row">
+                  <strong id="book3d-title">Los 7 Días de la Creación</strong>
+                  <span class="book3d-step" id="book3d-step">Portada</span>
+                </div>
+                <div class="book3d-dots" id="book3d-dots" role="tablist" aria-label="Seleccionar libro para hojear"></div>
+              </div>
+              <div class="book3d-controls">
+                <button type="button" class="book3d-nav-btn" id="book3d-prev" aria-label="Página o libro anterior" title="Anterior">
+                  <i class="ph ph-caret-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="book3d-nav-btn" id="book3d-next" aria-label="Pasar página" title="Siguiente">
+                  <i class="ph ph-caret-right" aria-hidden="true"></i>
+                </button>
+                <a
+                  class="book3d-amazon-link"
+                  id="book3d-amazon"
+                  href="#libros"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span id="book3d-amazon-label">Ver en Amazon</span>
+                  <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+
             <figcaption class="specimen-meta" aria-label="Especificación de impresión">
               <span class="specimen-item"><strong>300 DPI</strong> fondo blanco puro</span>
               <span class="specimen-sep" aria-hidden="true">·</span>

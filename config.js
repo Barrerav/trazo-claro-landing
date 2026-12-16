@@ -59,6 +59,25 @@ window.STORE_CONFIG = {
       asinCom: "B0HWDKJDV1",
       priceEs: "",
       priceCom: "",
+      preview: {
+        mode: "story",
+        spreads: [
+          {
+            kicker: "Día 4",
+            heading: "El Sol, la Luna y las Estrellas",
+            body: "Dios llenó el cielo de luces brillantes para iluminar cada día y acompañar la noche.",
+            verse: "«Hizo Dios las dos grandes lumbreras...» — Génesis 1:16",
+            page: 1,
+          },
+          {
+            kicker: "Día 5",
+            heading: "Las Aves del Cielo",
+            body: "Con colores y cantos, Dios creó a los pájaros para volar libres entre los árboles.",
+            verse: "«Vuelen aves sobre la tierra...» — Génesis 1:20",
+            page: 2,
+          },
+        ],
+      },
     },
     {
       id: "taller-topo",
@@ -75,6 +94,10 @@ window.STORE_CONFIG = {
       asinCom: "B0HVS8W2YZ",
       priceEs: "",
       priceCom: "",
+      preview: {
+        mode: "single-sided",
+        lang: "es",
+      },
     },
     {
       id: "forest-ponies",
@@ -91,6 +114,10 @@ window.STORE_CONFIG = {
       asinCom: "B0HWDJYQV5",
       priceEs: "",
       priceCom: "",
+      preview: {
+        mode: "single-sided",
+        lang: "en",
+      },
     },
     {
       id: "cozy-friends",
@@ -107,6 +134,10 @@ window.STORE_CONFIG = {
       asinCom: "B0HW1FQKHK",
       priceEs: "",
       priceCom: "",
+      preview: {
+        mode: "single-sided",
+        lang: "en",
+      },
     },
   ],
 
