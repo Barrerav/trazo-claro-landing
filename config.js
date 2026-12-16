@@ -13,8 +13,10 @@ window.STORE_CONFIG = {
     authorName: "Vicente Barrera Fonseca",
     location: "Madrid, España · Envíos a todo el mundo vía Amazon",
     instagramHandle: "@trazoclaro.libros",
-    instagramUrl: "https://instagram.com/",
-    contactEmail: "hola@tudominio.com",
+    // Déjalo vacío para ocultar todos los enlaces y textos de Instagram.
+    instagramUrl: "",
+    // Déjalo vacío para ocultar el enlace "Contacto" del pie.
+    contactEmail: "",
   },
 
   stores: {
@@ -31,9 +33,12 @@ window.STORE_CONFIG = {
   },
 
   leadMagnet: {
-    // Cuando tengas Formspree, Brevo o MailerLite, pega aquí tu URL de acción POST.
-    // Mientras esté vacío, la web valida el correo y muestra la confirmación de prueba.
+    // MailerLite: en tu formulario incrustado, copia la URL del atributo action del <form>.
+    // Es del tipo https://assets.mailerlite.com/jsonp/CUENTA/forms/FORMULARIO/subscribe
+    // Mientras esté vacío, el formulario avisa de que las muestras estarán disponibles pronto.
     formEndpoint: "",
+    // Nombre del campo personalizado de MailerLite donde se guarda la temática elegida.
+    topicField: "tematica",
     freePackTitle: "Descarga 3 láminas gratis antes de comprar",
     freePackSubtitle:
       "Elige la temática que prefieras y te enviamos un PDF listo para imprimir en casa.",
@@ -42,6 +47,7 @@ window.STORE_CONFIG = {
   collections: [
     {
       id: "infantil",
+      tone: "#f2a93b",
       category: "ninos",
       badge: "Infantil · 4 a 9 años",
       title: "Cuentos y aventuras para niños",
@@ -61,6 +67,7 @@ window.STORE_CONFIG = {
     },
     {
       id: "jovenes",
+      tone: "#8fb48a",
       category: "jovenes",
       badge: "Jóvenes y adultos · Cozy y relajación",
       title: "Dibujos cozy y antiestrés",
@@ -80,6 +87,7 @@ window.STORE_CONFIG = {
     },
     {
       id: "biblia",
+      tone: "#7fa8d6",
       category: "biblia",
       badge: "Familias · Catequesis y escuela dominical",
       title: "Historias de la Biblia ilustradas",
@@ -154,7 +162,7 @@ window.STORE_CONFIG = {
     {
       question: "¿Cómo me entero cuando publiquen nuevos títulos?",
       answer:
-        "Si te apuntas arriba para bajar las 3 láminas gratis, te avisamos por correo cada vez que salga un libro nuevo. También publicamos las novedades en Instagram.",
+        "Si te apuntas arriba para bajar las 3 láminas gratis, te avisamos por correo cada vez que salga un libro nuevo.",
     },
   ],
 };

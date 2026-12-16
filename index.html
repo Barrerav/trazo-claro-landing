@@ -106,7 +106,7 @@
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">Venta directa en Amazon</p>
-          <h1 data-rb-blur-text>
+          <h1>
             Libros para colorear de trazos claros, pensados para pintar en familia
           </h1>
           <p class="hero-lead" data-rb-reveal data-rb-delay="120">
@@ -142,22 +142,36 @@
           </ul>
         </div>
 
-        <div class="hero-media" data-rb-reveal data-rb-delay="80">
+        <div class="hero-media">
           <figure class="hero-specimen">
             <div class="photo-frame rb-tilt-card" data-rb-tilt="4">
-              <img
-                src="assets/hero-studio.jpg"
-                alt="Libro cuadrado para colorear abierto sobre un escritorio iluminado junto a rotuladores de alcohol y lápices de colores"
-                width="1200"
-                height="900"
-                loading="eager"
-              />
+              <picture>
+                <source
+                  type="image/avif"
+                  srcset="assets/hero-studio-480.avif 480w, assets/hero-studio-800.avif 800w, assets/hero-studio-1152.avif 1152w"
+                  sizes="(max-width: 1024px) min(560px, 92vw), 560px"
+                />
+                <source
+                  type="image/webp"
+                  srcset="assets/hero-studio-480.webp 480w, assets/hero-studio-800.webp 800w, assets/hero-studio-1152.webp 1152w"
+                  sizes="(max-width: 1024px) min(560px, 92vw), 560px"
+                />
+                <img
+                  src="assets/hero-studio.jpg"
+                  alt="Libro cuadrado para colorear abierto sobre un escritorio iluminado junto a rotuladores de alcohol y lápices de colores"
+                  width="1152"
+                  height="864"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </picture>
               <div class="rb-tilt-glare" aria-hidden="true"></div>
             </div>
             <figcaption class="specimen-meta" aria-label="Especificación de impresión">
-              <span class="specimen-item"><strong><span data-rb-count="300">300</span> DPI</strong> fondo blanco puro</span>
+              <span class="specimen-item"><strong>300 DPI</strong> fondo blanco puro</span>
               <span class="specimen-sep" aria-hidden="true">·</span>
-              <span class="specimen-item"><strong><span data-rb-count="25">25</span> casillas</strong> de prueba de color</span>
+              <span class="specimen-item"><strong>25 casillas</strong> de prueba de color</span>
             </figcaption>
           </figure>
         </div>
@@ -303,10 +317,11 @@
       <div class="container social-banner" data-rb-reveal>
         <div>
           <span class="section-kicker">Nuevos lanzamientos</span>
-          <h2>Mira los títulos publicados y síguenos en Instagram</h2>
+          <h2>Mira todos los títulos publicados</h2>
           <p>
-            En Amazon tienes todos los libros disponibles ahora mismo. En Instagram
-            compartimos páginas coloreadas y adelantos de los títulos que vienen en camino.
+            En Amazon tienes todos los libros disponibles ahora mismo.
+            <span data-requires-instagram hidden>En Instagram compartimos páginas coloreadas y
+            adelantos de los títulos que vienen en camino.</span>
           </p>
         </div>
         <div class="social-banner-actions">
@@ -324,6 +339,8 @@
           <a
             class="btn btn-secondary btn-lg"
             id="banner-instagram-cta"
+            data-requires-instagram
+            hidden
             href="#"
             target="_blank"
             rel="noopener noreferrer"
@@ -341,9 +358,10 @@
         <div class="faq-intro" data-rb-reveal>
           <span class="section-kicker">Preguntas frecuentes</span>
           <h2>Dudas comunes antes de comprar</h2>
-          <p>
-            Si necesitas ejemplares para grupos, colegios o iglesias, escríbenos y te
-            orientamos con el pedido.
+          <p data-requires-instagram hidden>
+            Si necesitas ejemplares para grupos, colegios o iglesias,
+            <a id="faq-contact-link" href="#" target="_blank" rel="noopener noreferrer">escríbenos por Instagram</a>
+            y te orientamos con el pedido.
           </p>
         </div>
         <div class="faq-list" id="faq-list">
@@ -365,14 +383,29 @@
         <a href="#colecciones">Colecciones</a>
         <a href="#calidad">Calidad</a>
         <a href="#muestras">Muestras gratis</a>
-        <a id="footer-instagram" href="#" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a id="footer-email" href="mailto:hola@tudominio.com">Contacto</a>
+        <a id="footer-instagram" data-requires-instagram hidden href="#" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a id="footer-email" href="#" hidden>Contacto</a>
       </div>
     </div>
     <div class="container footer-bottom">
       <small id="footer-copy"></small>
     </div>
   </footer>
+
+  <!-- Barra fija de compra en móvil -->
+  <div class="mobile-buy-bar" id="mobile-buy-bar" aria-hidden="true">
+    <a
+      class="btn btn-primary btn-block"
+      id="sticky-amazon-cta"
+      href="#"
+      target="_blank"
+      rel="noopener noreferrer"
+      tabindex="-1"
+    >
+      <i class="ph ph-shopping-bag-open" aria-hidden="true"></i>
+      <span>Ver libros en Amazon</span>
+    </a>
+  </div>
 
   <!-- Modal de detalle de colección -->
   <div class="modal-backdrop" id="collection-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">

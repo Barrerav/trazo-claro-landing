@@ -23,10 +23,23 @@
     $("#brand-name").textContent = cfg.brand.name;
     $("#footer-brand-name").textContent = cfg.brand.name;
     $("#footer-location").textContent = cfg.brand.location;
-    $("#instagram-handle-label").textContent = cfg.brand.instagramHandle;
-    $("#banner-instagram-cta").href = cfg.brand.instagramUrl;
-    $("#footer-instagram").href = cfg.brand.instagramUrl;
-    $("#footer-email").href = `mailto:${cfg.brand.contactEmail}`;
+    const hasInstagram = Boolean(cfg.brand.instagramUrl);
+    $$("[data-requires-instagram]").forEach((el) => {
+      el.hidden = !hasInstagram;
+    });
+    if (hasInstagram) {
+      $("#instagram-handle-label").textContent = cfg.brand.instagramHandle;
+      $("#banner-instagram-cta").href = cfg.brand.instagramUrl;
+      $("#footer-instagram").href = cfg.brand.instagramUrl;
+      $("#faq-contact-link").href = cfg.brand.instagramUrl;
+    }
+    const footerEmail = $("#footer-email");
+    if (cfg.brand.contactEmail) {
+      footerEmail.href = `mailto:${cfg.brand.contactEmail}`;
+      footerEmail.hidden = false;
+    } else {
+      footerEmail.hidden = true;
+    }
     $("#lead-title").textContent = cfg.leadMagnet.freePackTitle;
     $("#lead-subtitle").textContent = cfg.leadMagnet.freePackSubtitle;
 
@@ -34,11 +47,17 @@
     $("#footer-copy").textContent = `© ${year} ${cfg.brand.name} · ${cfg.brand.authorName}. Todos los derechos reservados.`;
   }
 
+  function imageSources(src) {
+    const base = src.replace(/\.jpg$/, "");
+    const set = (ext) => [480, 800, 1152].map((w) => `${base}-${w}.${ext} ${w}w`).join(", ");
+    return { avif: set("avif"), webp: set("webp") };
+  }
+
   function updateStoreLinks() {
     const storeUrl = getStoreUrl();
     const storeLabel = cfg.stores[activeStore].label;
 
-    ["#nav-amazon-cta", "#mobile-amazon-cta", "#quality-amazon-cta", "#banner-amazon-cta"].forEach(
+    ["#nav-amazon-cta", "#mobile-amazon-cta", "#quality-amazon-cta", "#banner-amazon-cta", "#sticky-amazon-cta"].forEach(
       (id) => {
         const el = $(id);
         if (el) {
@@ -61,9 +80,13 @@
     grid.innerHTML = items
       .map(
         (item, idx) => `
-      <article class="collection-card" data-rb-spotlight data-rb-reveal data-rb-delay="${idx * 80}">
+      <article class="collection-card" style="--tone: ${item.tone || "var(--main)"}" data-rb-spotlight data-rb-reveal data-rb-delay="${idx * 80}">
         <div class="collection-media">
-          <img src="${item.image}" alt="${item.imageAlt}" loading="lazy" />
+          <picture>
+            <source type="image/avif" srcset="${imageSources(item.image).avif}" sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 384px" />
+            <source type="image/webp" srcset="${imageSources(item.image).webp}" sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 384px" />
+            <img src="${item.image}" alt="${item.imageAlt}" width="1152" height="864" loading="lazy" decoding="async" />
+          </picture>
         </div>
         <div class="collection-body">
           <span class="badge">${item.badge}</span>
@@ -157,6 +180,8 @@
     if (!item) return;
 
     const modal = $("#collection-modal");
+    $("#modal-image").srcset = imageSources(item.image).webp;
+    $("#modal-image").sizes = "(max-width: 768px) 92vw, 480px";
     $("#modal-image").src = item.image;
     $("#modal-image").alt = item.imageAlt;
     $("#modal-badge").textContent = item.badge;
@@ -246,24 +271,34 @@
         return;
       }
 
-      if (cfg.leadMagnet.formEndpoint) {
-        try {
-          status.textContent = "Enviando tu solicitud...";
-          const res = await fetch(cfg.leadMagnet.formEndpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({ name, email, topic }),
-          });
-          if (!res.ok) throw new Error("Error al enviar");
-          form.reset();
-          status.textContent = `Listo, ${name}. Revisa tu correo en unos minutos para descargar tus 3 láminas.`;
-        } catch {
-          status.classList.add("is-error");
-          status.textContent = "No pudimos enviar el formulario ahora mismo. Inténtalo de nuevo en un momento.";
-        }
-      } else {
+      if (!cfg.leadMagnet.formEndpoint) {
+        status.classList.add("is-error");
+        status.textContent = "El envío de muestras estará disponible muy pronto. Mientras tanto, puedes ver los libros en Amazon.";
+        return;
+      }
+
+      const submitBtn = form.querySelector('[type="submit"]');
+      submitBtn.disabled = true;
+      status.textContent = "Enviando tu solicitud...";
+
+      const body = new URLSearchParams();
+      body.append("fields[name]", name);
+      body.append("fields[email]", email);
+      body.append(`fields[${cfg.leadMagnet.topicField || "tematica"}]`, topic);
+      body.append("ml-submit", "1");
+      body.append("anticsrf", "true");
+
+      try {
+        const res = await fetch(cfg.leadMagnet.formEndpoint, { method: "POST", body });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === false) throw new Error("Error al enviar");
         form.reset();
-        status.textContent = `Listo, ${name}. Esto es una vista previa: conecta Formspree o Brevo en config.js para recibir correos reales.`;
+        status.textContent = `Listo, ${name}. Revisa tu correo en unos minutos para descargar tus 3 láminas.`;
+      } catch {
+        status.classList.add("is-error");
+        status.textContent = "No pudimos enviar el formulario ahora mismo. Inténtalo de nuevo en un momento.";
+      } finally {
+        submitBtn.disabled = false;
       }
     });
   }
@@ -313,15 +348,68 @@
       setActive(activeId);
     }
 
+    // Al hacer clic se fija la sección elegida y se ignora el scroll suave
+    // hasta que termina, para que el menú no salte por las secciones intermedias.
+    let lockUntil = 0;
+    let unlockTimer;
+    function unlock() {
+      lockUntil = 0;
+      onScroll();
+    }
+
     navLinks.forEach((link) => {
       link.addEventListener("click", () => {
         setActive(link.dataset.navSection);
+        lockUntil = Date.now() + 1500;
+        clearTimeout(unlockTimer);
+        unlockTimer = setTimeout(unlock, 1500);
       });
     });
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scrollend", () => {
+      if (lockUntil) {
+        clearTimeout(unlockTimer);
+        unlock();
+      }
+    });
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (Date.now() < lockUntil) return;
+        onScroll();
+      },
+      { passive: true }
+    );
     window.addEventListener("resize", onScroll, { passive: true });
     onScroll();
+  }
+
+  function setupMobileBuyBar() {
+    const bar = $("#mobile-buy-bar");
+    const link = $("#sticky-amazon-cta");
+    const hero = $(".hero");
+    const form = $("#muestras");
+    const footer = $(".site-footer");
+    if (!bar || !hero || !("IntersectionObserver" in window)) return;
+
+    const visible = { hero: true, form: false, footer: false };
+    function update() {
+      const show = !visible.hero && !visible.form && !visible.footer;
+      bar.classList.toggle("is-visible", show);
+      bar.setAttribute("aria-hidden", String(!show));
+      link.tabIndex = show ? 0 : -1;
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.target === hero) visible.hero = entry.isIntersecting;
+        if (entry.target === form) visible.form = entry.isIntersecting;
+        if (entry.target === footer) visible.footer = entry.isIntersecting;
+      });
+      update();
+    });
+    [hero, form, footer].filter(Boolean).forEach((el) => io.observe(el));
   }
 
   applyBrand();
@@ -330,6 +418,7 @@
   updateStoreLinks();
   setupInteractions();
   setupScrollSpy();
+  setupMobileBuyBar();
   if (window.ReactBits) {
     window.ReactBits.init();
   }

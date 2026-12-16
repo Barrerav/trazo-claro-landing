@@ -58,6 +58,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
@@ -680,6 +684,7 @@ section[id] {
 .collection-card {
   background: var(--secondary-card);
   border: 1px solid var(--secondary-border);
+  border-top: 4px solid var(--tone, var(--main));
   border-radius: var(--radius-lg);
   overflow: hidden;
   display: flex;
@@ -690,6 +695,24 @@ section[id] {
 
 .collection-card:hover {
   border-color: var(--main);
+  border-top-color: var(--tone, var(--main));
+}
+
+.collection-card .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: color-mix(in srgb, var(--tone, var(--main)) 16%, var(--secondary-card));
+  border-color: color-mix(in srgb, var(--tone, var(--main)) 45%, var(--secondary-border));
+  color: var(--ink-on-second);
+}
+
+.collection-card .badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone, var(--main));
 }
 
 .collection-media {
@@ -1280,7 +1303,17 @@ section[id] {
 }
 
 /* ---------- Responsive ---------- */
+/* Barra fija de compra (solo móvil) */
+.mobile-buy-bar {
+  display: none;
+}
+
 @media (max-width: 1024px) {
+  .hero-media {
+    width: 100%;
+    max-width: 560px;
+  }
+
   .hero-grid,
   .section-head,
   .quality-layout,
@@ -1339,6 +1372,60 @@ section[id] {
 
   .specimen-sep {
     display: none;
+  }
+
+  /* Objetivos táctiles de al menos 44 px */
+  .store-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .store-switcher {
+    padding: 0;
+  }
+
+  .menu-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .btn,
+  .btn-sm,
+  .filter-chip {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .mobile-menu-inner a:not(.btn),
+  .footer-links a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .mobile-buy-bar {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(18, 70, 77, 0.94);
+    border-top: 1px solid var(--main-border);
+    backdrop-filter: blur(8px);
+    transform: translateY(110%);
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .mobile-buy-bar.is-visible {
+    transform: translateY(0);
+  }
+
+  .mobile-buy-bar .btn {
+    height: 48px;
   }
 }
 
