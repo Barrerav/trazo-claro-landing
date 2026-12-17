@@ -343,6 +343,20 @@
       });
     });
 
+    // Volver al inicio al hacer clic en el logo o en enlaces #inicio
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $$('a[href="#inicio"]').forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        if (window.location.hash) {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+        mobileMenu.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+
     // Modal
     $("#modal-close").addEventListener("click", closeModal);
     $("#modal-books-cta").addEventListener("click", (e) => {
