@@ -984,106 +984,6 @@ section[id] {
   color: var(--ink-on-main-muted);
 }
 
-/* ---------- Lead Magnet (60% Main Deep Teal + 30% Cream + 10% Coral CTA) ---------- */
-.lead-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: center;
-}
-
-.lead-copy h2 {
-  color: #fff;
-  margin-bottom: 1rem;
-}
-
-.lead-copy > p {
-  color: var(--ink-on-main-muted);
-  max-width: 52ch;
-  margin: 0 0 1.75rem;
-}
-
-.lead-perks {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 0.85rem;
-}
-
-.lead-perks li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  color: #f3f9fa;
-  font-size: 0.94rem;
-}
-
-.lead-perks i {
-  color: var(--secondary);
-  font-size: 1.2rem;
-  margin-top: 2px;
-  flex-shrink: 0;
-}
-
-.lead-form {
-  background: var(--main-deeper);
-  border: 1px solid var(--main-border);
-  border-radius: var(--radius-lg);
-  padding: clamp(1.5rem, 3vw, 2.25rem);
-  display: grid;
-  gap: 1.1rem;
-}
-
-.field-group {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.field-group label {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--secondary);
-}
-
-.field-group input,
-.field-group select {
-  width: 100%;
-  padding: 0.82rem 0.95rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(242, 235, 223, 0.25);
-  background: rgba(12, 46, 51, 0.72);
-  color: #fff;
-  font-size: 0.95rem;
-}
-
-.field-group select option {
-  color: var(--ink-on-second);
-  background: var(--secondary-card);
-}
-
-.field-group input::placeholder {
-  color: #a4c7cb;
-}
-
-.field-group input:focus,
-.field-group select:focus {
-  outline: 2px solid var(--secondary);
-  outline-offset: 1px;
-  border-color: transparent;
-}
-
-.form-status {
-  margin: 0;
-  min-height: 1.25rem;
-  font-size: 0.88rem;
-  color: var(--secondary);
-}
-
-.form-status.is-error {
-  color: #ffb4ae;
-}
-
 /* ---------- Social Banner (30% Secondary Cream) ---------- */
 .social-banner {
   display: grid;
@@ -1470,7 +1370,6 @@ section[id] {
   .hero-grid,
   .section-head,
   .quality-layout,
-  .lead-grid,
   .social-banner,
   .faq-layout {
     grid-template-columns: 1fr;

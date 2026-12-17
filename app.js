@@ -83,9 +83,6 @@
     } else {
       footerEmail.hidden = true;
     }
-    $("#lead-title").textContent = cfg.leadMagnet.freePackTitle;
-    $("#lead-subtitle").textContent = cfg.leadMagnet.freePackSubtitle;
-
     const year = new Date().getFullYear();
     $("#footer-copy").textContent = `© ${year} ${cfg.brand.name} · ${cfg.brand.authorName}. Todos los derechos reservados.`;
   }
@@ -348,7 +345,6 @@
 
     // Modal
     $("#modal-close").addEventListener("click", closeModal);
-    $("#modal-sample-cta").addEventListener("click", closeModal);
     $("#modal-books-cta").addEventListener("click", (e) => {
       showBooks(e.currentTarget.dataset.category);
       closeModal();
@@ -359,61 +355,13 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !$("#collection-modal").hidden) closeModal();
     });
-
-    // Formulario de muestras gratis
-    const form = $("#lead-form");
-    const status = $("#form-status");
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      status.classList.remove("is-error");
-
-      const name = $("#lead-name").value.trim();
-      const email = $("#lead-email").value.trim();
-      const topic = $("#lead-topic").value;
-
-      if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        status.classList.add("is-error");
-        status.textContent = "Por favor escribe tu nombre y un correo electrónico válido.";
-        return;
-      }
-
-      if (!cfg.leadMagnet.formEndpoint) {
-        status.classList.add("is-error");
-        status.textContent = "El envío de muestras estará disponible muy pronto. Mientras tanto, puedes ver los libros en Amazon.";
-        return;
-      }
-
-      const submitBtn = form.querySelector('[type="submit"]');
-      submitBtn.disabled = true;
-      status.textContent = "Enviando tu solicitud...";
-
-      const body = new URLSearchParams();
-      body.append("fields[name]", name);
-      body.append("fields[email]", email);
-      body.append(`fields[${cfg.leadMagnet.topicField || "tematica"}]`, topic);
-      body.append("ml-submit", "1");
-      body.append("anticsrf", "true");
-
-      try {
-        const res = await fetch(cfg.leadMagnet.formEndpoint, { method: "POST", body });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.success === false) throw new Error("Error al enviar");
-        form.reset();
-        status.textContent = `Listo, ${name}. Revisa tu correo en unos minutos para descargar tus 3 láminas.`;
-      } catch {
-        status.classList.add("is-error");
-        status.textContent = "No pudimos enviar el formulario ahora mismo. Inténtalo de nuevo en un momento.";
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
   }
 
   function setupScrollSpy() {
     const navLinks = $$("[data-nav-section]");
     if (!navLinks.length) return;
 
-    const sectionIds = ["libros", "colecciones", "calidad", "muestras", "preguntas"];
+    const sectionIds = ["libros", "colecciones", "calidad", "preguntas"];
     const sections = sectionIds
       .map((id) => document.getElementById(id))
       .filter(Boolean);
@@ -812,13 +760,12 @@
     const bar = $("#mobile-buy-bar");
     const link = $("#sticky-amazon-cta");
     const hero = $(".hero");
-    const form = $("#muestras");
     const footer = $(".site-footer");
     if (!bar || !hero || !("IntersectionObserver" in window)) return;
 
-    const visible = { hero: true, form: false, footer: false };
+    const visible = { hero: true, footer: false };
     function update() {
-      const show = !visible.hero && !visible.form && !visible.footer;
+      const show = !visible.hero && !visible.footer;
       bar.classList.toggle("is-visible", show);
       bar.setAttribute("aria-hidden", String(!show));
       link.tabIndex = show ? 0 : -1;
@@ -827,12 +774,11 @@
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.target === hero) visible.hero = entry.isIntersecting;
-        if (entry.target === form) visible.form = entry.isIntersecting;
         if (entry.target === footer) visible.footer = entry.isIntersecting;
       });
       update();
     });
-    [hero, form, footer].filter(Boolean).forEach((el) => io.observe(el));
+    [hero, footer].filter(Boolean).forEach((el) => io.observe(el));
   }
 
   applyBrand();

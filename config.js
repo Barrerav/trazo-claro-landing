@@ -2,7 +2,7 @@
  * CONFIGURACIÓN CENTRAL DE LA LANDING PAGE
  * ------------------------------------------------------------
  * Edita únicamente este archivo para personalizar tu marca,
- * enlaces de Amazon, colecciones, redes sociales y formulario.
+ * enlaces de Amazon, colecciones y redes sociales.
  */
 
 window.STORE_CONFIG = {
@@ -141,18 +141,6 @@ window.STORE_CONFIG = {
     },
   ],
 
-  leadMagnet: {
-    // MailerLite: en tu formulario incrustado, copia la URL del atributo action del <form>.
-    // Es del tipo https://assets.mailerlite.com/jsonp/CUENTA/forms/FORMULARIO/subscribe
-    // Mientras esté vacío, el formulario avisa de que las muestras estarán disponibles pronto.
-    formEndpoint: "",
-    // Nombre del campo personalizado de MailerLite donde se guarda la temática elegida.
-    topicField: "tematica",
-    freePackTitle: "Descarga 3 láminas gratis antes de comprar",
-    freePackSubtitle:
-      "Elige la temática que prefieras y te enviamos un PDF listo para imprimir en casa.",
-  },
-
   collections: [
     {
       id: "infantil",
@@ -264,11 +252,6 @@ window.STORE_CONFIG = {
       question: "¿Sirven para colegios, catequesis o escuela dominical?",
       answer:
         "Sí. Las ediciones de historias de la Biblia y cuentos infantiles funcionan muy bien para leer en grupo y repartir actividades con niños o jóvenes.",
-    },
-    {
-      question: "¿Cómo me entero cuando publiquen nuevos títulos?",
-      answer:
-        "Si te apuntas arriba para bajar las 3 láminas gratis, te avisamos por correo cada vez que salga un libro nuevo.",
     },
   ],
 };
